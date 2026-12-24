@@ -1,11 +1,14 @@
 import 'package:flutter/widgets.dart' show WidgetsFlutterBinding;
 import 'package:material_ui/material_ui.dart';
+
 import 'auth.dart';
+import 'config.dart';
 import 'home_page.dart';
 import 'tema.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await muatKonfigurasiApi();
   await Auth.pulihkan(); // tetap login setelah refresh
   runApp(const BintangUtamaApp());
 }
@@ -35,10 +38,10 @@ class _AppState extends State<BintangUtamaApp> {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-        debugShowCheckedModeBanner: false,
-        title: 'Percetakan & Bengkel Las Bintang Utama',
-        theme: ThemeData(colorSchemeSeed: indigo, scaffoldBackgroundColor: latar),
-        // Beranda terbuka untuk semua orang. Login hanya diminta saat memesan.
-        home: HomePage(keluar: () => Auth.keluar()),
-      );
+    debugShowCheckedModeBanner: false,
+    title: 'Percetakan & Bengkel Las Bintang Utama',
+    theme: ThemeData(colorSchemeSeed: indigo, scaffoldBackgroundColor: latar),
+    // Beranda terbuka untuk semua orang. Login hanya diminta saat memesan.
+    home: HomePage(keluar: () => Auth.keluar()),
+  );
 }
