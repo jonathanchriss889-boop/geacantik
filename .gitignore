@@ -19,3 +19,8 @@
 
 # Cache dan hasil pengujian
 **/coverage/
+*.sql
+*.zip
+.env
+**/.env
+server/uploads/
