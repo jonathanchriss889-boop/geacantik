@@ -39,7 +39,7 @@ class _AppState extends State<BintangUtamaApp> {
   @override
   Widget build(BuildContext context) => MaterialApp(
     debugShowCheckedModeBanner: false,
-    title: 'Percetakan & Bengkel Las Bintang Utama',
+    title: 'Percetakan & Bengkel Las Bintang Utama test',
     theme: ThemeData(colorSchemeSeed: indigo, scaffoldBackgroundColor: latar),
     // Beranda terbuka untuk semua orang. Login hanya diminta saat memesan.
     home: HomePage(keluar: () => Auth.keluar()),
