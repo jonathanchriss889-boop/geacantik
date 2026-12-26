@@ -6,7 +6,7 @@ import 'tema.dart';
 
 class Lokasi extends StatelessWidget {
   const Lokasi({super.key});
-  static const peta = 'https://maps.google.com/maps?q=Kuday,+Sungailiat,+Bangka+Belitung';
+  static const peta = 'https://maps.google.com/maps?q=PERCETAKAN+BANGKA+BINTANG+UTAMA+PRINTING+ADVERTISING,+Jalan+Naga+Parit+4,+Kuday,+Sungai+Liat';
 
   Widget baris(IconData ikon, String judul, String isi) => Padding(
         padding: const EdgeInsets.only(top: 16),
@@ -35,7 +35,7 @@ class Lokasi extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: kotak(garis),
       child: Stack(children: [
-        Positioned.fill(child: petaTertanam('$peta&z=13&output=embed')),
+        Positioned.fill(child: petaTertanam('$peta&z=17&output=embed')),
         Positioned(
           right: 14,
           bottom: 14,
