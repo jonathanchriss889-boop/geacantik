@@ -1,0 +1,53 @@
+name: Deploy Flutter Web
+
+on:
+  push:
+    branches: [source-code]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-web
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v4
+
+      - name: Pasang Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Build release
+        working-directory: bintangutama
+        run: |
+          flutter pub get
+          flutter build web --release
+
+      - name: Ambil branch website
+        uses: actions/checkout@v4
+        with:
+          ref: update-flutter-web
+          path: release
+
+      - name: Kirim hasil build
+        run: |
+          NAMA="$(git log -1 --format=%an)"
+          EMAIL="$(git log -1 --format=%ae)"
+          PESAN="$(git log -1 --format=%s)"
+          cp -r bintangutama/build/web/. release/
+          cd release
+          git config user.name "$NAMA"
+          git config user.email "$EMAIL"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Tidak ada perubahan pada website"
+          else
+            git commit -m "$PESAN"
+            git push
+          fi
