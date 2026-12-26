@@ -55,5 +55,5 @@ Widget label(String teks, Widget isi) => Column(crossAxisAlignment: CrossAxisAli
     ]);
 
 Future<void> bukaWa(String pesan) =>
-    launchUrl(Uri.https('wa.me', '/6287796176551', {'text': pesan}),
+    launchUrl(Uri.https('wa.me', '/6281274419799', {'text': pesan}),
         mode: LaunchMode.externalApplication);

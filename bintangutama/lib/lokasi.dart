@@ -28,7 +28,7 @@ class Lokasi extends StatelessWidget {
           style: gaya(13, const Color(0xFF475569)).copyWith(height: 1.7)),
       baris(Icons.location_on, 'Alamat:', 'Kuday Parit 4, Kec. Sungailiat, Kab. Bangka'),
       baris(Icons.access_time_filled, 'Buka:', 'Senin - Sabtu (08.00 - 17.00 WIB)'),
-      baris(Icons.phone, 'Telepon / WA:', '0877-9617-6551'),
+      baris(Icons.phone, 'Telepon / WA:', '0812-7441-9799'),
     ]);
     final map = Container(
       height: 265,

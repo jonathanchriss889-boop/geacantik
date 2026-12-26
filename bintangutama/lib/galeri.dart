@@ -201,7 +201,7 @@ class _HalamanSerupaState extends State<HalamanSerupa> {
                   const SizedBox(height: 20),
                   Text(p.nama, style: gaya(22, indigoTua, FontWeight.w800)),
                   const SizedBox(height: 6),
-                  Text('${rupiah(p.harga)} /${p.satuan}', style: gaya(16, indigo, FontWeight.w700)),
+                  Text('Kisaran ${rupiah(p.harga)} /${p.satuan}', style: gaya(16, indigo, FontWeight.w700)),
                   const SizedBox(height: 10),
                   Text(p.spesifikasi, style: gaya(14, abu)),
                   const Divider(height: 32, color: garis),

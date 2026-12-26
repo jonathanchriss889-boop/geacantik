@@ -161,7 +161,7 @@ class _KatalogGeserState extends State<KatalogGeser> {
                 const SizedBox(height: 4),
                 Text(p.spesifikasi, maxLines: 2, overflow: TextOverflow.ellipsis, style: gaya(11, abu)),
                 const Spacer(),
-                Text.rich(
+                Text('Kisaran', style: gaya(10, const Color(0xFF94A3B8), FontWeight.w600)),Text.rich(
                   TextSpan(
                       text: rupiah(p.harga),
                       style: gaya(desk ? 16 : 15, indigo, FontWeight.w900),

@@ -1,10 +1,12 @@
 import 'dart:convert';
+import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'api_service.dart';
 import 'auth.dart';
 import 'foto.dart';
+import 'foto_banyak_hp.dart' if (dart.library.js_interop) 'foto_banyak_web.dart';
 import 'produk_model.dart';
 import 'tema.dart';
 
@@ -76,6 +78,7 @@ class HalamanSerupa extends StatefulWidget {
 class _HalamanSerupaState extends State<HalamanSerupa> {
   late Future<List<Foto>> foto = _cariFoto(widget.p);
   var sibuk = false;
+  String? kemajuan; // contoh: Mengunggah 5/40...
   bool get admin => Sesi.kini?.admin == true;
   late String utama = widget.p.gambar;
 
@@ -97,11 +100,33 @@ class _HalamanSerupaState extends State<HalamanSerupa> {
     }
   }
 
+  // Memilih banyak foto sekaligus (di laptop: Ctrl+A di folder Download) lalu mengunggahnya satu per satu.
   Future<void> tambah() async {
-    final b = await pilihFoto();
-    if (b == null || !mounted) return;
-    await ubahFoto(() => ApiService.tambahFoto(widget.p.id, base64Encode(b)));
+    final daftar = await pilihBanyakFoto();
+    if (daftar.isEmpty || !mounted) return;
+    await unggahBanyak(daftar);
   }
+
+  Future<void> unggahBanyak(List<Uint8List> daftar) => ubahFoto(() async {
+        var gagal = 0, besar = 0;
+        for (var i = 0; i < daftar.length; i++) {
+          if (daftar[i].length > 5 * 1024 * 1024) {
+            besar++;
+            continue;
+          }
+          if (mounted) setState(() => kemajuan = 'Mengunggah ${i + 1}/${daftar.length}...');
+          try {
+            await ApiService.tambahFoto(widget.p.id, base64Encode(daftar[i]));
+          } catch (_) {
+            gagal++;
+          }
+        }
+        kemajuan = null;
+        if (gagal + besar > 0) {
+          throw Exception('${daftar.length - gagal - besar} foto masuk. '
+              '$gagal gagal diunggah, $besar dilewati karena di atas 5 MB.');
+        }
+      });
 
   Future<void> tempel() => ubahFoto(() async {
         final b = await tempelFoto();
@@ -149,6 +174,7 @@ class _HalamanSerupaState extends State<HalamanSerupa> {
   @override
   Widget build(BuildContext context) {
     final p = widget.p;
+    final sisi = ((MediaQuery.sizeOf(context).width - 700) / 2).clamp(16.0, double.infinity).toDouble();
     return Scaffold(
       appBar: AppBar(
         backgroundColor: indigo,
@@ -156,51 +182,62 @@ class _HalamanSerupaState extends State<HalamanSerupa> {
         leading: const BackButton(),
         title: const Text('Produk Serupa'),
       ),
-      body: SingleChildScrollView(
-        child: wadah(
-          lebar: 700,
-          atas: 24,
-          Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Container(
-              height: 380,
-              decoration: kotak(),
-              clipBehavior: Clip.antiAlias,
-              child: gambar(utama, fit: BoxFit.contain),
+      body: FutureBuilder<List<Foto>>(
+        future: foto,
+        builder: (_, s) {
+          final daftar = s.data ?? const <Foto>[];
+          return CustomScrollView(slivers: [
+            SliverToBoxAdapter(
+              child: wadah(
+                lebar: 700,
+                atas: 24,
+                Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Container(
+                    height: 380,
+                    decoration: kotak(),
+                    clipBehavior: Clip.antiAlias,
+                    child: gambar(utama, fit: BoxFit.contain),
+                  ),
+                  const SizedBox(height: 20),
+                  Text(p.nama, style: gaya(22, indigoTua, FontWeight.w800)),
+                  const SizedBox(height: 6),
+                  Text('${rupiah(p.harga)} /${p.satuan}', style: gaya(16, indigo, FontWeight.w700)),
+                  const SizedBox(height: 10),
+                  Text(p.spesifikasi, style: gaya(14, abu)),
+                  const Divider(height: 32, color: garis),
+                  if (admin) ...[
+                    Wrap(spacing: 8, runSpacing: 8, children: [
+                      tombol(sibuk ? (kemajuan ?? 'Memproses...') : 'Tambah Foto', () {
+                        if (!sibuk) tambah();
+                      }, ikon: Icons.add_photo_alternate),
+                      if (kIsWeb) tombol('Tempel Foto', () {
+                        if (!sibuk) tempel();
+                      }, ikon: Icons.content_paste),
+                    ]),
+                    const SizedBox(height: 8),
+                    Text('Tip: di jendela pilih file, tekan Ctrl+A untuk memilih semua foto di folder.',
+                        style: gaya(11, abu)),
+                    const SizedBox(height: 16),
+                  ],
+                  if (s.hasData) Text('${daftar.length} foto', style: gaya(12, slate, FontWeight.w700)),
+                  if (s.hasError) const Text('Foto tidak bisa dimuat.'),
+                  if (!s.hasData && !s.hasError) const Center(child: CircularProgressIndicator()),
+                ]),
+              ),
             ),
-            const SizedBox(height: 20),
-            Text(p.nama, style: gaya(22, indigoTua, FontWeight.w800)),
-            const SizedBox(height: 6),
-            Text('${rupiah(p.harga)} /${p.satuan}', style: gaya(16, indigo, FontWeight.w700)),
-            const SizedBox(height: 10),
-            Text(p.spesifikasi, style: gaya(14, abu)),
-            const Divider(height: 32, color: garis),
-            if (admin) ...[
-              Wrap(spacing: 8, runSpacing: 8, children: [
-                tombol(sibuk ? 'Memproses...' : 'Tambah Foto', () {
-                  if (!sibuk) tambah();
-                }, ikon: Icons.add_photo_alternate),
-                if (kIsWeb) tombol('Tempel Foto', () {
-                  if (!sibuk) tempel();
-                }, ikon: Icons.content_paste),
-              ]),
-              const SizedBox(height: 16),
-            ],
-            FutureBuilder<List<Foto>>(
-              future: foto,
-              builder: (_, s) {
-                if (s.hasError) return const Text('Foto tidak bisa dimuat.');
-                if (!s.hasData) return const Center(child: CircularProgressIndicator());
-                return Wrap(spacing: 12, runSpacing: 12, children: [
-                  for (var i = 0; i < s.data!.length; i++) kecil(s.data![i].path, i + 1, s.data![i].id),
-                ]);
-              },
+            // Daftar foto dimuat bertahap saat digulir, jadi 50-100 foto tetap ringan.
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(sisi, 0, sisi, 40),
+              sliver: SliverGrid.builder(
+                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                    maxCrossAxisExtent: 110, mainAxisSpacing: 12, crossAxisSpacing: 12),
+                itemCount: daftar.length,
+                itemBuilder: (_, i) => kecil(daftar[i].path, i + 1, daftar[i].id),
+              ),
             ),
-          ]),
-        ),
+          ]);
+        },
       ),
     );
   }
 }
-
-
-
