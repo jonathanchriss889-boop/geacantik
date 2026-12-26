@@ -18,6 +18,13 @@ const header = {
   'access-control-allow-headers': 'content-type, authorization',
 };
 
+/// Menyamarkan nama: huruf pertama dan terakhir tiap kata tetap, tengahnya jadi bintang.
+String samarkanNama(String? nama) => (nama ?? '').trim().split(RegExp(r'\s+')).map((k) {
+      final h = k.runes.toList();
+      if (h.length <= 2) return k;
+      return '${String.fromCharCode(h.first)}${'*' * (h.length - 2)}${String.fromCharCode(h.last)}';
+    }).join(' ');
+
 void main() async {
   final db = await siapkanDatabase();
   await siapkanFoto(db);
@@ -425,11 +432,13 @@ void main() async {
             'user_id, total_harga, metode_bayar, tipe_bayar, status_bayar '
             'FROM pesanan ORDER BY id DESC');
         final uid = '${p!['id']}';
+        final adm = p['role'] == 'admin';
         return json(r.rows.map((b) {
           final m = Map<String, String?>.from(b.assoc());
           final milik = m['user_id'] == uid;
           m['milik'] = milik ? '1' : '0';
           if (!milik) {
+            if (!adm) m['nama_pemesan'] = samarkanNama(m['nama_pemesan']);
             m.remove('total_harga');
             m.remove('metode_bayar');
             m.remove('tipe_bayar');
