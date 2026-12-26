@@ -353,7 +353,7 @@ class _HomeState extends State<HomePage> {
                   FittedBox(fit: BoxFit.scaleDown, child: Text('BINTANG UTAMA', style: gaya(21, Colors.white, FontWeight.w800))),
                   FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text('PERCETAKAN & BENGKEL LAS test anjayy', style: gaya(11, kuningMuda, FontWeight.w700))),
+                      child: Text('PERCETAKAN & BENGKEL LAS', style: gaya(11, kuningMuda, FontWeight.w700))),
                 ]),
               ),
               if (lebar && modeAdmin) ...[
